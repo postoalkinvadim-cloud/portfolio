@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function userDoc(uid) { return get(/databases/$(database)/documents/users/$(uid)).data; }
+    function hasProfile() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+
+    function isStaff() {
+      return hasProfile()
+        && userDoc(request.auth.uid).role in ['teacher', 'admin']
+        && userDoc(request.auth.uid).approved == true;
+    }
+    function isAdmin() {
+      return hasProfile()
+        && userDoc(request.auth.uid).role == 'admin'
+        && userDoc(request.auth.uid).approved == true;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'email', 'role', 'approved', 'grade', 'createdAt'])
+        && ((request.resource.data.role == 'student' && request.resource.data.approved == true)
+         || (request.resource.data.role == 'teacher' && request.resource.data.approved == false));
+
+      allow update: if signedIn() && (
+        (request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'grade']))
+        || isAdmin());
+
+      allow delete: if isAdmin();
+    }
+
+    match /portfolios/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /assessments/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+      allow write: if isStaff();
+    }
+  }
+}
