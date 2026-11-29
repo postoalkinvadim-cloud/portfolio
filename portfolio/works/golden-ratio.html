@@ -1,0 +1,17 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Золотое сечение вокруг нас</title><link rel="stylesheet" href="works.css"></head><body><main>
+<p class="kicker">Математика · исследование</p><h1>Золотое сечение вокруг нас</h1>
+<p><b>Вопрос:</b> правда ли, что предметы вокруг нас имеют пропорции, близкие к числу 1,618? <b>Метод:</b> измерила длинную и короткую сторону предметов и поделила одну на другую.</p>
+<p class="demo">Демонстрационная работа вымышленной ученицы, размеры приведены для примера.</p>
+<h2>Результаты измерений</h2>
+<table id="t"><thead><tr><th>Предмет</th><th>Длинная, мм</th><th>Короткая, мм</th><th>Отношение</th></tr></thead><tbody></tbody></table>
+<h2>Отклонение от 1,618</h2><div id="bars"></div>
+<h2>Вывод</h2><p id="concl"></p>
+<p><a href="../index.html#/demo">← К портфолио</a></p></main>
+<script>
+var d=[["Тетрадь",205,165],["Учебник",260,200],["Экран ноутбука",345,194],["Банковская карта",86,54],["Окно в классе",1500,1200],["Дверь",2000,900],["Смартфон",150,72],["Лист А4",297,210],["Открытка",150,100],["Книга художественная",210,130],["Фотография 10×15",150,100],["Монитор",530,300]];
+var PHI=1.618,tb=document.querySelector("#t tbody"),bars=document.getElementById("bars"),close=0;
+d.forEach(function(r){var k=r[1]/r[2],dev=Math.abs(k-PHI)/PHI*100;if(dev<=5)close++;
+tb.insertAdjacentHTML("beforeend","<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td><td>"+k.toFixed(2).replace(".",",")+"</td></tr>");
+bars.insertAdjacentHTML("beforeend",'<div style="display:flex;gap:10px;align-items:center;margin:4px 0;font-size:14px"><span style="width:170px">'+r[0]+'</span><span style="height:12px;background:var(--accent);width:'+Math.min(dev,100)*3+'px"></span><span>'+dev.toFixed(1).replace(".",",")+'%</span></div>')});
+document.getElementById("concl").textContent="Из "+d.length+" предметов к 1,618 близко (отклонение до 5%) только "+close+". Значит, золотое сечение встречается, но предметы устроены так не чаще остальных: чаще это стандартные форматы (А4, 3:2, 16:9).";
+</script></body></html>

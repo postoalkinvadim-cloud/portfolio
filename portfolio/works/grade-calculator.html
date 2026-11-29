@@ -1,0 +1,17 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Калькулятор успеваемости</title><link rel="stylesheet" href="works.css"></head><body><main>
+<p class="kicker">Информатика · проект</p><h1>Калькулятор успеваемости</h1>
+<p>Ввод оценок за четверть → средний балл и подсказка, какая оценка нужна, чтобы выйти на «5». Работа Динары Нурлановой (демо). Исходная версия была консольной на Python, здесь та же логика в браузере.</p>
+<p class="demo">Демонстрационная работа вымышленной ученицы.</p>
+<label>Оценки через пробел или запятую (от 2 до 5)<input id="g" value="5 4 5 4 5" inputmode="numeric"></label>
+<p><button id="go">Посчитать</button></p><div class="res" id="out" aria-live="polite"></div>
+<h2>Как считает программа</h2>
+<p>Средний балл = сумма оценок ÷ их количество. Для «5» в четверти нужен средний балл не ниже 4,5. Если он ниже, программа перебирает следующие пятёрки и находит минимальное их число.</p>
+<p><a href="../index.html#/demo">← К портфолио</a></p></main>
+<script>
+function calc(){var v=document.getElementById("g").value.split(/[\s,;]+/).map(Number).filter(function(x){return x>=2&&x<=5});var o=document.getElementById("out");
+if(!v.length){o.textContent="Введите хотя бы одну оценку от 2 до 5.";return}
+var s=v.reduce(function(a,b){return a+b},0),m=s/v.length,t="Оценок: "+v.length+". Средний балл: "+m.toFixed(2).replace(".",",")+". ";
+if(m>=4.5)t+="Уже можно выходить на «5».";else{var n=0;while((s+5*n)/(v.length+n)<4.5)n++;t+="До «5» нужно ещё получить пятёрок: "+n+".";}
+o.textContent=t}
+document.getElementById("go").onclick=calc;calc();
+</script></body></html>

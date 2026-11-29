@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function userDoc(uid) { return get(/databases/$(database)/documents/users/$(uid)).data; }
+    function hasProfile() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+
+    // Учитель или администратор, которого подтвердил администратор
+    function isStaff() {
+      return hasProfile()
+        && userDoc(request.auth.uid).role in ['teacher', 'admin']
+        && userDoc(request.auth.uid).approved == true;
+    }
+    function isAdmin() {
+      return hasProfile()
+        && userDoc(request.auth.uid).role == 'admin'
+        && userDoc(request.auth.uid).approved == true;
+    }
+
+    // Профили пользователей
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+
+      // Регистрация: ученик подтверждается сразу, учитель — только администратором.
+      // Роль admin при регистрации выдать нельзя: её ставят вручную в консоли Firebase.
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'email', 'role', 'approved', 'grade', 'createdAt'])
+        && ((request.resource.data.role == 'student' && request.resource.data.approved == true)
+         || (request.resource.data.role == 'teacher' && request.resource.data.approved == false));
+
+      // Сам пользователь меняет только имя и класс; роль и подтверждение — только администратор.
+      allow update: if signedIn() && (
+        (request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'grade']))
+        || isAdmin());
+
+      allow delete: if isAdmin();
+    }
+
+    // Содержимое портфолио: пишет только владелец, читают владелец и учителя
+    match /portfolios/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Оценки, СОР/СОЧ, оценки проектов, отзывы: пишет только учитель, читает ученик свои
+    match /assessments/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+      allow write: if isStaff();
+    }
+  }
+}
